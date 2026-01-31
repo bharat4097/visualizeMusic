@@ -1,0 +1,43 @@
+<div class="settings-panel hidden" id="settingsPanel">
+    <h3>Visualizer Settings</h3>
+
+    <div class="setting-group">
+        <label for="barCount">Bar Count</label>
+        <input type="range" id="barCount" min="4" max="64" value="12">
+    </div>
+
+    <div class="setting-group">
+        <label for="barWidth">Bar Width</label>
+        <input type="range" id="barWidth" min="2" max="100" value="40">
+    </div>
+
+    <div class="setting-group">
+        <label for="barHeight">Sensitivity</label>
+        <input type="range" id="barHeight" min="0.5" max="5" step="0.1" value="1.5">
+    </div>
+
+    <div class="setting-group">
+        <label for="barGap">Gap</label>
+        <input type="range" id="barGap" min="0" max="50" value="15">
+    </div>
+
+    <div class="setting-group">
+        <label for="barColor">Color</label>
+        <input type="color" id="barColor" value="#ffffff">
+    </div>
+
+    <div class="setting-group">
+        <label for="barRoundness">Roundness</label>
+        <input type="range" id="barRoundness" min="0" max="50" value="25">
+    </div>
+</div>
+
+<button id="settingsBtn" class="btn icon-btn" style="position: absolute; top: 2rem; right: 2rem; z-index: 20;"
+    title="Settings">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+</button>

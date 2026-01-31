@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonicFlow - Real-time Music Visualizer</title>
+    <meta name="description"
+        content="A real-time music visualizer using Web Audio API and Canvas. Upload your tracks and watch them come alive.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="albumArtContainer">
+        <img id="albumArt"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23111'/%3E%3Cpath d='M30 60 Q 50 20 70 60' stroke='%23333' fill='none' stroke-width='2'/%3E%3Ccircle cx='50' cy='40' r='10' fill='%23333'/%3E%3C/svg%3E"
+            alt="Album Art">
+    </div>
+
+    <canvas id="visualizerCanvas"></canvas>
+
+    <div class="settings-panel hidden" id="settingsPanel">
+        <h3>Visualizer Settings</h3>
+
+        <div class="setting-group">
+            <label for="barCount">Bar Count</label>
+            <input type="range" id="barCount" min="4" max="64" value="12">
+        </div>
+
+        <div class="setting-group">
+            <label for="barWidth">Bar Width</label>
+            <input type="range" id="barWidth" min="2" max="100" value="40">
+        </div>
+
+        <div class="setting-group">
+            <label for="barHeight">Sensitivity</label>
+            <input type="range" id="barHeight" min="0.5" max="5" step="0.1" value="1.5">
+        </div>
+
+        <div class="setting-group">
+            <label for="barGap">Gap</label>
+            <input type="range" id="barGap" min="0" max="50" value="15">
+        </div>
+
+        <div class="setting-group">
+            <label for="barColor">Color</label>
+            <input type="color" id="barColor" value="#ffffff">
+        </div>
+
+        <div class="setting-group">
+            <label for="barRoundness">Roundness</label>
+            <input type="range" id="barRoundness" min="0" max="50" value="25">
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 0.5rem 0;">
+        <h4 style="text-align:center; margin-bottom:0.5rem; color:var(--secondary-color); font-size: 0.9rem;">Backdrop
+            Settings</h4>
+
+        <div class="setting-group">
+            <label for="artWidth">Width</label>
+            <input type="range" id="artWidth" min="100" max="1000" value="400">
+        </div>
+
+        <div class="setting-group">
+            <label for="artHeight">Height</label>
+            <input type="range" id="artHeight" min="100" max="800" value="200">
+        </div>
+
+        <div class="setting-group">
+            <label for="artRadius">Radius</label>
+            <input type="range" id="artRadius" min="0" max="50" value="12">
+        </div>
+
+        <div class="setting-group">
+            <label for="artOpacity">Opacity</label>
+            <input type="range" id="artOpacity" min="0" max="1" step="0.1" value="1">
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 0.5rem 0;">
+        <h4 style="text-align:center; margin-bottom:0.5rem; color:var(--secondary-color); font-size: 0.9rem;">Export
+            Video</h4>
+
+        <div class="setting-group">
+            <label for="exportRes">Size</label>
+            <select id="exportRes"
+                style="background:rgba(0,0,0,0.3); color:white; border:1px solid #555; border-radius:4px; padding:2px;">
+                <option value="1920x1080">1080p (16:9)</option>
+                <option value="1080x1920">1080p (9:16)</option>
+                <option value="2560x1440">2K (16:9)</option>
+                <option value="1440x2560">2K (9:16)</option>
+                <option value="screen">Current Screen</option>
+            </select>
+        </div>
+    </div>
+
+    <button id="recordBtn" class="btn icon-btn"
+        style="position: absolute; top: 2rem; right: 6rem; z-index: 20; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);"
+        title="Start Recording">
+        <svg id="recordIcon" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2"
+            fill="none" stroke-linecap="round" stroke-linejoin="round" style="color: #ff0055;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="3" fill="#ff0055" stroke="none"></circle>
+        </svg>
+    </button>
+
+    <div id="recordStatus"
+        style="position: absolute; top: 5rem; right: 2rem; z-index: 20; font-size: 0.9rem; color: #ff0055; background: rgba(0,0,0,0.8); padding: 5px 12px; border-radius: 20px; display: none; backdrop-filter: blur(4px);">
+        REC <span id="recordTimer" style="color:white; margin-left:5px;">00:00</span>
+    </div>
+
+    <button id="settingsBtn" class="btn icon-btn" style="position: absolute; top: 2rem; right: 2rem; z-index: 20;"
+        title="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+    </button>
+
+    <div class="ui-overlay">
+        <header>
+            <h1>SonicFlow</h1>
+        </header>
+
+        <div class="controls-container">
+            <div class="file-upload-wrapper">
+                <input type="file" id="audioInput" accept="audio/mp3, audio/wav, audio/mpeg" hidden>
+                <label for="audioInput" class="btn icon-btn" title="Upload Audio">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                    <span>Track</span>
+                </label>
+            </div>
+
+            <div class="file-upload-wrapper">
+                <input type="file" id="artInput" accept="image/*" hidden>
+                <label for="artInput" class="btn icon-btn" title="Upload Cover Art">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="M20.4 14.5L16 10 4 20" />
+                    </svg>
+                    <span>Art</span>
+                </label>
+            </div>
+
+            <div class="playback-controls">
+                <button id="playPauseBtn" class="btn icon-btn" disabled>
+                    <svg class="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                    <svg class="icon-pause hidden" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="4" width="4" height="16" />
+                        <rect x="14" y="4" width="4" height="16" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="theme-controls">
+                <button id="themeBtn" class="btn icon-btn" title="Change Color Theme">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" />
+                        <path
+                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="track-info">
+            <p id="trackName">No track loaded</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
